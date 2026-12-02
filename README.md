@@ -1,13 +1,88 @@
 # VCALM architecture: perspective views
 
-The same VCALM architecture, shown from four perspectives. Every view uses the same components, so the shared parts are explained once and each view highlights only what it uses.
+The VCALM architecture as one overview diagram, followed by four perspective views. Every view uses the same components as the overview, so the shared parts are explained once and each view highlights only what it uses.
 
 ## How to read the diagrams
 
-- **Same components in every view.** Components a view doesn't use are faded, not removed.
+- **Same components in every view.** In the four perspective views, components a view doesn't use are faded, not removed.
 - **Colours.** Teal is the shared core (coordinator, workflow service, exchange client). Purple is a role's own services. Grey is people.
 - **Trust boundary.** The two dashed boxes are different parties: the issuer's or verifier's systems, and the holder's.
-- **Numbered steps.** The arrows a view uses are numbered in order and explained below the diagram.
+- **Numbered steps.** In each perspective view, the arrows it uses are numbered in order and explained below the diagram.
+
+---
+
+## Overview: all components
+
+```mermaid
+flowchart TB
+  subgraph L["Coordinator side: issuer or verifier"]
+    admin(["Admin"])
+    coord["<b>Coordinator</b><br/>server + website"]
+    wf[/"<b>Workflow service</b><br/>workflows + exchanges"/]
+    iss("<b>Issuer service</b><br/>signs VCs")
+    ver("<b>Verifier service</b><br/>checks proofs")
+    status[/"<b>Status service</b>"\]
+  end
+  subgraph R["Holder side"]
+    holder(["Holder"])
+    client["<b>Exchange client</b><br/>wallet"]
+    hsvc("<b>Holder service</b><br/>signs VPs")
+  end
+  admin -->|"create workflow"| wf
+  coord -->|"create exchange, get exchange state"| wf
+  coord -.->|"exchange URL: QR code, CHAPI, link"| client
+  client -->|"use exchange"| wf
+  holder -->|"uses"| client
+  wf -->|"issue VCs"| iss
+  wf -->|"verify VPs"| ver
+  ver -->|"check status"| status
+  coord -->|"manage status"| status
+  client -->|"create VPs"| hsvc
+  classDef core fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef role fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef people fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
+  classDef faded fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB
+  style L fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
+  style R fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
+  class admin people
+  class coord core
+  class wf core
+  class iss role
+  class ver role
+  class status role
+  class holder people
+  class client core
+  class hsvc role
+  linkStyle 0 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 1 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 2 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 3 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 4 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 5 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 6 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 7 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 8 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 9 stroke:#444441,stroke-width:2px,color:#2C2C2A
+```
+
+This is the whole architecture in one picture. The four views that follow use exactly these components and connections, each highlighting only the parts one perspective uses.
+
+**Coordinator side (issuer or verifier):**
+
+- **Admin:** creates workflows at the workflow service.
+- **Coordinator (server + website):** applies the party's business rules, creates exchanges, checks their state, passes exchange URLs to the holder's wallet, and manages credential status.
+- **Workflow service:** stores workflows and runs exchanges. During an exchange it calls the issuer service to issue VCs or the verifier service to verify VPs.
+- **Issuer service:** signs verifiable credentials.
+- **Verifier service:** checks proofs, and checks credential status at the status service.
+- **Status service:** records whether credentials are still valid (for example, revoked or suspended).
+
+**Holder side:**
+
+- **Holder:** the person who uses the wallet.
+- **Exchange client (wallet):** receives the exchange URL, uses the exchange at the other party's workflow service, and asks its holder service to create presentations.
+- **Holder service:** creates and signs verifiable presentations.
+
+The two dashed boxes are usually different parties. The only connections between them are the exchange URL handoff and the wallet using the exchange.
 
 ---
 
