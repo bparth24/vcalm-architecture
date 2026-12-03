@@ -6,7 +6,7 @@ The VCALM architecture as one overview diagram, followed by four perspective vie
 
 - **Same components in every view.** In the four perspective views, components a view doesn't use are faded, not removed.
 - **Colours.** Teal is the shared core (coordinator, workflow service, exchange client). Purple is a role's own services. Grey is people.
-- **Trust boundary.** The two dashed boxes are different parties: the issuer's or verifier's systems, and the holder's.
+- **Trust boundary.** The holder's components are on the left with dashed outlines. The issuer's or verifier's components are on the right with solid outlines. The two sides are usually different parties.
 - **Numbered steps.** In each perspective view, the arrows it uses are numbered in order and explained below the diagram.
 
 ---
@@ -15,44 +15,42 @@ The VCALM architecture as one overview diagram, followed by four perspective vie
 
 ```mermaid
 flowchart TB
-  subgraph L["Coordinator side: issuer or verifier"]
-    admin(["Admin"])
-    coord["<b>Coordinator</b><br/>server + website"]
-    wf[/"<b>Workflow service</b><br/>workflows + exchanges"/]
-    iss("<b>Issuer service</b><br/>signs VCs")
-    ver("<b>Verifier service</b><br/>checks proofs")
-    status[/"<b>Status service</b>"\]
-  end
-  subgraph R["Holder side"]
-    holder(["Holder"])
-    client["<b>Exchange client</b><br/>wallet"]
-    hsvc("<b>Holder service</b><br/>signs VPs")
-  end
-  admin -->|"create workflow"| wf
-  coord -->|"create exchange, get exchange state"| wf
-  coord -.->|"exchange URL: QR code, CHAPI, link"| client
-  client -->|"use exchange"| wf
+  holder(["Holder"])
+  client["Exchange client<br/>wallet"]
+  hsvc("Holder service<br/>signs VPs")
+  coord["Coordinator<br/>server + website"]
+  admin(["Admin"])
+  wf[/"Workflow service<br/>workflows + exchanges"/]
+  iss("Issuer service<br/>signs VCs")
+  ver("Verifier service<br/>checks proofs")
+  status[/"Status service"\]
   holder -->|"uses"| client
+  client -->|"create VPs"| hsvc
+  coord -.->|"exchange URL"| client
+  client -->|"use exchange"| wf
+  coord -->|"create exchange,<br/>get state"| wf
+  admin -->|"create workflow"| wf
   wf -->|"issue VCs"| iss
   wf -->|"verify VPs"| ver
   ver -->|"check status"| status
   coord -->|"manage status"| status
-  client -->|"create VPs"| hsvc
   classDef core fill:#E1F5EE,stroke:#0F6E56,color:#04342C
   classDef role fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef people fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
   classDef faded fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB
-  style L fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  style R fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  class admin people
+  classDef coreH fill:#E1F5EE,stroke:#0F6E56,color:#04342C,stroke-dasharray:5 3
+  classDef roleH fill:#EEEDFE,stroke:#534AB7,color:#26215C,stroke-dasharray:5 3
+  classDef peopleH fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 3
+  classDef fadedH fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB,stroke-dasharray:5 3
+  class holder peopleH
+  class client coreH
+  class hsvc roleH
   class coord core
+  class admin people
   class wf core
   class iss role
   class ver role
   class status role
-  class holder people
-  class client core
-  class hsvc role
   linkStyle 0 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 1 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 2 stroke:#444441,stroke-width:2px,color:#2C2C2A
@@ -67,7 +65,7 @@ flowchart TB
 
 This is the whole architecture in one picture. The four views that follow use exactly these components and connections, each highlighting only the parts one perspective uses.
 
-**Coordinator side (issuer or verifier):**
+**Coordinator side (issuer or verifier), on the right:**
 
 - **Admin:** creates workflows at the workflow service.
 - **Coordinator (server + website):** applies the party's business rules, creates exchanges, checks their state, passes exchange URLs to the holder's wallet, and manages credential status.
@@ -76,13 +74,13 @@ This is the whole architecture in one picture. The four views that follow use ex
 - **Verifier service:** checks proofs, and checks credential status at the status service.
 - **Status service:** records whether credentials are still valid (for example, revoked or suspended).
 
-**Holder side:**
+**Holder side, on the left:**
 
 - **Holder:** the person who uses the wallet.
 - **Exchange client (wallet):** receives the exchange URL, uses the exchange at the other party's workflow service, and asks its holder service to create presentations.
 - **Holder service:** creates and signs verifiable presentations.
 
-The two dashed boxes are usually different parties. The only connections between them are the exchange URL handoff and the wallet using the exchange.
+The holder's side (left, dashed outlines) and the coordinator side (right, solid outlines) are usually different parties. The only connections between them are the exchange URL handoff and the wallet using the exchange.
 
 ---
 
@@ -90,49 +88,47 @@ The two dashed boxes are usually different parties. The only connections between
 
 ```mermaid
 flowchart TB
-  subgraph L["Coordinator side: issuer or verifier"]
-    admin(["Admin"])
-    coord["<b>Coordinator</b><br/>server + website"]
-    wf[/"<b>Workflow service</b><br/>workflows + exchanges"/]
-    iss("<b>Issuer service</b><br/>signs VCs")
-    ver("<b>Verifier service</b><br/>checks proofs")
-    status[/"<b>Status service</b>"\]
-  end
-  subgraph R["Holder side"]
-    holder(["Holder"])
-    client["<b>Exchange client</b><br/>wallet"]
-    hsvc("<b>Holder service</b><br/>signs VPs")
-  end
-  admin -->|"create workflow"| wf
-  coord -->|"A: create exchange, get exchange state"| wf
-  coord -.->|"B: exchange URL: QR code, CHAPI, link"| client
-  client -->|"C: use exchange"| wf
+  holder(["Holder"])
+  client["Exchange client<br/>wallet"]
+  hsvc("Holder service<br/>signs VPs")
+  coord["Coordinator<br/>server + website"]
+  admin(["Admin"])
+  wf[/"Workflow service<br/>workflows + exchanges"/]
+  iss("Issuer service<br/>signs VCs")
+  ver("Verifier service<br/>checks proofs")
+  status[/"Status service"\]
   holder -->|"uses"| client
+  client -->|"create VPs"| hsvc
+  coord -.->|"2: exchange URL"| client
+  client -->|"3: use exchange"| wf
+  coord -->|"1: create exchange,<br/>get state"| wf
+  admin -->|"create workflow"| wf
   wf -->|"issue VCs"| iss
   wf -->|"verify VPs"| ver
   ver -->|"check status"| status
   coord -->|"manage status"| status
-  client -->|"create VPs"| hsvc
   classDef core fill:#E1F5EE,stroke:#0F6E56,color:#04342C
   classDef role fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef people fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
   classDef faded fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB
-  style L fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  style R fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  class admin faded
+  classDef coreH fill:#E1F5EE,stroke:#0F6E56,color:#04342C,stroke-dasharray:5 3
+  classDef roleH fill:#EEEDFE,stroke:#534AB7,color:#26215C,stroke-dasharray:5 3
+  classDef peopleH fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 3
+  classDef fadedH fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB,stroke-dasharray:5 3
+  class holder fadedH
+  class client coreH
+  class hsvc fadedH
   class coord core
+  class admin faded
   class wf core
   class iss faded
   class ver faded
   class status faded
-  class holder faded
-  class client core
-  class hsvc faded
   linkStyle 0 stroke:#DDDDDD,color:#BBBBBB
-  linkStyle 1 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 1 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 2 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 3 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 4 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 4 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 5 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 6 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 7 stroke:#DDDDDD,color:#BBBBBB
@@ -146,9 +142,9 @@ Every VCALM interaction uses the same three components:
 - **Workflow service:** stores workflow configurations and runs the exchanges created from them.
 - **Exchange client (wallet):** carries out the exchange.
 
-- **A.** The coordinator creates an exchange at the workflow service. It can check the exchange's state at any time.
-- **B.** The coordinator passes the exchange URL to the client.
-- **C.** The client uses the exchange. From then on, the exchange runs between the client and the workflow service; the coordinator only checks its state.
+1. The coordinator creates an exchange at the workflow service. It can check the exchange's state at any time.
+2. The coordinator passes the exchange URL to the client.
+3. The client uses the exchange. From then on, the exchange runs between the client and the workflow service; the coordinator only checks its state.
 
 "Issuer" and "verifier" are not separate architectures. They describe which services (purple) the workflow service is connected to.
 
@@ -158,54 +154,52 @@ Every VCALM interaction uses the same three components:
 
 ```mermaid
 flowchart TB
-  subgraph L["Coordinator side: issuer or verifier"]
-    admin(["Admin"])
-    coord["<b>Coordinator</b><br/>server + website"]
-    wf[/"<b>Workflow service</b><br/>workflows + exchanges"/]
-    iss("<b>Issuer service</b><br/>signs VCs")
-    ver("<b>Verifier service</b><br/>checks proofs")
-    status[/"<b>Status service</b>"\]
-  end
-  subgraph R["Holder side"]
-    holder(["Holder"])
-    client["<b>Exchange client</b><br/>wallet"]
-    hsvc("<b>Holder service</b><br/>signs VPs")
-  end
-  admin -->|"1: create workflow"| wf
-  coord -->|"2: create exchange, get exchange state"| wf
-  coord -.->|"3: exchange URL: QR code, CHAPI, link"| client
-  client -->|"4: use exchange"| wf
+  holder(["Holder"])
+  client["Exchange client<br/>wallet"]
+  hsvc("Holder service<br/>signs VPs")
+  coord["Coordinator<br/>server + website"]
+  admin(["Admin"])
+  wf[/"Workflow service<br/>workflows + exchanges"/]
+  iss("Issuer service<br/>signs VCs")
+  ver("Verifier service<br/>checks proofs")
+  status[/"Status service"\]
   holder -->|"uses"| client
+  client -->|"create VPs"| hsvc
+  coord -.->|"3: exchange URL"| client
+  client -->|"4: use exchange"| wf
+  coord -->|"2: create exchange,<br/>get state"| wf
+  admin -->|"1: create workflow"| wf
   wf -->|"5: issue VCs"| iss
   wf -->|"verify VPs"| ver
   ver -->|"check status"| status
   coord -->|"6: manage status"| status
-  client -->|"create VPs"| hsvc
   classDef core fill:#E1F5EE,stroke:#0F6E56,color:#04342C
   classDef role fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef people fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
   classDef faded fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB
-  style L fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  style R fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  class admin people
+  classDef coreH fill:#E1F5EE,stroke:#0F6E56,color:#04342C,stroke-dasharray:5 3
+  classDef roleH fill:#EEEDFE,stroke:#534AB7,color:#26215C,stroke-dasharray:5 3
+  classDef peopleH fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 3
+  classDef fadedH fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB,stroke-dasharray:5 3
+  class holder fadedH
+  class client coreH
+  class hsvc fadedH
   class coord core
+  class admin people
   class wf core
   class iss role
   class ver faded
   class status role
-  class holder faded
-  class client core
-  class hsvc faded
-  linkStyle 0 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 1 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 0 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 1 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 2 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 3 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 4 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 4 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 5 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 6 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 6 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 7 stroke:#DDDDDD,color:#BBBBBB
-  linkStyle 8 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 9 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 8 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 9 stroke:#444441,stroke-width:2px,color:#2C2C2A
 ```
 
 1. An admin creates a workflow that contains `issueRequests`, credential templates, and permission to use the issuer service.
@@ -221,53 +215,51 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  subgraph L["Coordinator side: issuer or verifier"]
-    admin(["Admin"])
-    coord["<b>Coordinator</b><br/>server + website"]
-    wf[/"<b>Workflow service</b><br/>workflows + exchanges"/]
-    iss("<b>Issuer service</b><br/>signs VCs")
-    ver("<b>Verifier service</b><br/>checks proofs")
-    status[/"<b>Status service</b>"\]
-  end
-  subgraph R["Holder side"]
-    holder(["Holder"])
-    client["<b>Exchange client</b><br/>wallet"]
-    hsvc("<b>Holder service</b><br/>signs VPs")
-  end
-  admin -->|"1: create workflow"| wf
-  coord -->|"2: create exchange, get exchange state"| wf
-  coord -.->|"3: exchange URL: QR code, CHAPI, link"| client
-  client -->|"4: use exchange"| wf
+  holder(["Holder"])
+  client["Exchange client<br/>wallet"]
+  hsvc("Holder service<br/>signs VPs")
+  coord["Coordinator<br/>server + website"]
+  admin(["Admin"])
+  wf[/"Workflow service<br/>workflows + exchanges"/]
+  iss("Issuer service<br/>signs VCs")
+  ver("Verifier service<br/>checks proofs")
+  status[/"Status service"\]
   holder -->|"uses"| client
+  client -->|"create VPs"| hsvc
+  coord -.->|"3: exchange URL"| client
+  client -->|"4: use exchange"| wf
+  coord -->|"2: create exchange,<br/>get state"| wf
+  admin -->|"1: create workflow"| wf
   wf -->|"issue VCs"| iss
   wf -->|"5: verify VPs"| ver
   ver -->|"6: check status"| status
   coord -->|"manage status"| status
-  client -->|"create VPs"| hsvc
   classDef core fill:#E1F5EE,stroke:#0F6E56,color:#04342C
   classDef role fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef people fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
   classDef faded fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB
-  style L fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  style R fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  class admin people
+  classDef coreH fill:#E1F5EE,stroke:#0F6E56,color:#04342C,stroke-dasharray:5 3
+  classDef roleH fill:#EEEDFE,stroke:#534AB7,color:#26215C,stroke-dasharray:5 3
+  classDef peopleH fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 3
+  classDef fadedH fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB,stroke-dasharray:5 3
+  class holder fadedH
+  class client coreH
+  class hsvc fadedH
   class coord core
+  class admin people
   class wf core
   class iss faded
   class ver role
   class status role
-  class holder faded
-  class client core
-  class hsvc faded
-  linkStyle 0 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 1 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 0 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 1 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 2 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 3 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 4 stroke:#DDDDDD,color:#BBBBBB
-  linkStyle 5 stroke:#DDDDDD,color:#BBBBBB
-  linkStyle 6 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 4 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 5 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 6 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 7 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 8 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 8 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 9 stroke:#DDDDDD,color:#BBBBBB
 ```
 
@@ -288,54 +280,52 @@ Afterwards, the coordinator reads the exchange state and applies its own busines
 
 ```mermaid
 flowchart TB
-  subgraph L["Coordinator side: issuer or verifier"]
-    admin(["Admin"])
-    coord["<b>Coordinator</b><br/>server + website"]
-    wf[/"<b>Workflow service</b><br/>workflows + exchanges"/]
-    iss("<b>Issuer service</b><br/>signs VCs")
-    ver("<b>Verifier service</b><br/>checks proofs")
-    status[/"<b>Status service</b>"\]
-  end
-  subgraph R["Holder side"]
-    holder(["Holder"])
-    client["<b>Exchange client</b><br/>wallet"]
-    hsvc("<b>Holder service</b><br/>signs VPs")
-  end
-  admin -->|"create workflow"| wf
-  coord -->|"create exchange, get exchange state"| wf
-  coord -.->|"2: exchange URL: QR code, CHAPI, link"| client
-  client -->|"3: use exchange"| wf
+  holder(["Holder"])
+  client["Exchange client<br/>wallet"]
+  hsvc("Holder service<br/>signs VPs")
+  coord["Coordinator<br/>server + website"]
+  admin(["Admin"])
+  wf[/"Workflow service<br/>workflows + exchanges"/]
+  iss("Issuer service<br/>signs VCs")
+  ver("Verifier service<br/>checks proofs")
+  status[/"Status service"\]
   holder -->|"1: uses"| client
+  client -->|"4: create VPs"| hsvc
+  coord -.->|"2: exchange URL"| client
+  client -->|"3: use exchange"| wf
+  coord -->|"create exchange,<br/>get state"| wf
+  admin -->|"create workflow"| wf
   wf -->|"issue VCs"| iss
   wf -->|"verify VPs"| ver
   ver -->|"check status"| status
   coord -->|"manage status"| status
-  client -->|"4: create VPs"| hsvc
   classDef core fill:#E1F5EE,stroke:#0F6E56,color:#04342C
   classDef role fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef people fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
   classDef faded fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB
-  style L fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  style R fill:#FFFFFF,stroke:#888780,stroke-dasharray:6 4
-  class admin faded
+  classDef coreH fill:#E1F5EE,stroke:#0F6E56,color:#04342C,stroke-dasharray:5 3
+  classDef roleH fill:#EEEDFE,stroke:#534AB7,color:#26215C,stroke-dasharray:5 3
+  classDef peopleH fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 3
+  classDef fadedH fill:#FAFAFA,stroke:#DDDDDD,color:#BBBBBB,stroke-dasharray:5 3
+  class holder peopleH
+  class client coreH
+  class hsvc roleH
   class coord faded
+  class admin faded
   class wf core
   class iss faded
   class ver faded
   class status faded
-  class holder people
-  class client core
-  class hsvc role
-  linkStyle 0 stroke:#DDDDDD,color:#BBBBBB
-  linkStyle 1 stroke:#DDDDDD,color:#BBBBBB
+  linkStyle 0 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 1 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 2 stroke:#444441,stroke-width:2px,color:#2C2C2A
   linkStyle 3 stroke:#444441,stroke-width:2px,color:#2C2C2A
-  linkStyle 4 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 4 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 5 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 6 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 7 stroke:#DDDDDD,color:#BBBBBB
   linkStyle 8 stroke:#DDDDDD,color:#BBBBBB
-  linkStyle 9 stroke:#444441,stroke-width:2px,color:#2C2C2A
+  linkStyle 9 stroke:#DDDDDD,color:#BBBBBB
 ```
 
 This view shows the holder's side, where the wallet is the exchange client.
